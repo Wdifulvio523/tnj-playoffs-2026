@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--field:#0f4d2e;--field2:#0b3a22;--bg:light-dark(#f4f6f3,#0c1410);--card:light-dark(#ffffff,#14201a);--ink:light-dark(#111814,#e9efe9);--mute:light-dark(#5d6b62,#93a39a);--line:light-dark(#dfe5e0,#24332a);--gold:#f2b705;--up:light-dark(#11733f,#4fd08a);--down:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--field:#0f4d2e;--field2:#0b3a22;--bg:light-dark(#f4f6f3,#0c1410);--card:light-dark(#ffffff,#14201a);--ink:light-dark(#111814,#e9efe9);--mute:light-dark(#5d6b62,#93a39a);--line:light-dark(#dfe5e0,#24332a);--gold:#f2b705;--bowl:#6b4f2a;--up:light-dark(#11733f,#4fd08a);--down:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.tab,.big{font-family:Oswald,Impact,sans-serif;letter-spacing:.01em}
@@ -20,7 +20,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <body>
 
 <style>
-header{background:linear-gradient(180deg,var(--field),var(--field2));color:#fff;padding:28px 0 0;position:relative;overflow:hidden}
+header{background:linear-gradient(180deg,var(--field),var(--field2));color:#fff;padding:28px 0 4px;position:relative;overflow:hidden}
 header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.08) 79px 81px);pointer-events:none}
 header .wrap{position:relative}
 h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:600}
@@ -31,34 +31,42 @@ h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:600}
 .auto{display:flex;align-items:center;gap:8px;min-height:44px;color:#e6f1ea}
 .auto input{width:20px;height:20px;accent-color:var(--gold)}
 .stamp{color:#cfe3d6;font-size:14px;margin-left:auto}
-.tabs{display:flex;gap:4px;overflow-x:auto}
-.tab{background:transparent;border:0;color:#cfe3d6;padding:12px 18px 14px;font-size:20px;border-radius:10px 10px 0 0;min-height:44px;flex:none}
-.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
-.tab small{display:block;font:500 12px Inter,sans-serif;opacity:.8}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:8px 18px 10px;font-size:20px;border-radius:10px;min-height:44px;flex:none;text-align:left}
+.tab[aria-selected=true]{background:var(--field);border-color:var(--field);color:#fff}
+.bowl .tab[aria-selected=true]{background:var(--bowl);border-color:var(--bowl)}
+.tab[disabled]{opacity:.45;cursor:not-allowed}
+.tab small{display:block;font:500 12px Inter,sans-serif;opacity:.85}
 </style>
 <header>
   <div class="wrap">
     <h1>TNJ Super League playoffs</h1>
-    <p class="sub">24 teams, 2 leagues, 12 in the playoffs. Most points that week survives, no head-to-head.</p>
+    <p class="sub">24 teams, 2 leagues. Top 12 chase the title, bottom 12 circle the Toilet Bowl. No head-to-head: each week's points decide who moves on.</p>
     <div class="bar">
       <button class="btn" id="refresh" type="button">Refresh scores</button>
       <label class="auto"><input type="checkbox" id="autoref" checked> Auto-refresh every 2 min</label>
       <span class="stamp" id="stamp">Loading…</span>
     </div>
-    <div class="tabs" role="tablist" id="tabs"></div>
   </div>
 </header>
 
 <style>
 main{padding:20px 0 48px}
+section{margin:0 0 40px}
+.sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--field);padding-bottom:8px;margin:0 0 14px}
+.bowl .sec{border-color:var(--bowl)}
+.sec h2{font-size:clamp(28px,5vw,38px)}
+.sec span{color:var(--mute);font-size:15px}
+h3{margin:0;font:600 24px/1.1 Oswald,sans-serif}
 .note{border-radius:12px;padding:12px 16px;margin:0 0 16px;background:var(--card);border:1px solid var(--line)}
 .note.warn{border-color:var(--gold);background:light-dark(#fff8e1,#2a2410)}
 .note.err{border-color:var(--down)}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:12px}
-h2{margin:0;font-size:30px;font-weight:600;line-height:1.1}
+h2{margin:0;font-weight:600;line-height:1.1}
 .pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line)}
 .pill.live{background:#c62828;color:#fff}
 .pill.done{background:var(--field);color:#fff}
+.bowl .pill.done,.bowl tr.cut td,.bowl .tag.c{background:var(--bowl)}
 .rule{color:var(--mute);font-size:15px;width:100%}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -81,8 +89,17 @@ tr.cut td{padding:6px 14px;background:var(--field);color:#fff;font-size:13px;fon
 .empty{padding:28px;text-align:center;color:var(--mute)}
 footer{color:var(--mute);font-size:13px;padding:0 0 32px}
 </style>
-<main class="wrap" id="main" aria-live="polite">
-  <div class="empty">Pulling both leagues from Sleeper…</div>
+<main class="wrap" aria-live="polite">
+  <section id="po">
+    <div class="sec"><h2>Playoffs</h2><span>Highest points move on</span></div>
+    <div class="tabs" role="tablist" id="po-tabs"></div>
+    <div id="po-body"><div class="empty">Pulling both leagues from Sleeper…</div></div>
+  </section>
+  <section id="tb" class="bowl">
+    <div class="sec"><h2>Toilet Bowl</h2><span>Lowest points go down the bowl</span></div>
+    <div class="tabs" role="tablist" id="tb-tabs"></div>
+    <div id="tb-body"><div class="empty">Pulling both leagues from Sleeper…</div></div>
+  </section>
 </main>
 <footer class="wrap">Data from the public Sleeper API. Points include games in progress and update when you refresh.</footer>
 
@@ -98,6 +115,11 @@ const ROUND_DEFS = [
   { name: 'Round 2', adv: 3, field: 6 },
   { name: 'Final', adv: 1, field: 3 }
 ];
+// dir +1: highest points advance. dir -1: lowest points advance.
+const BRACKETS = [
+  { id: 'po', dir: 1, word: 'highest', winTag: 'Champion', leadTag: 'Leading' },
+  { id: 'tb', dir: -1, word: 'lowest', winTag: 'Toilet Bowl loser', leadTag: 'Lowest so far' }
+];
 const AUTO_MS = 120000;
 
 const $ = id => document.getElementById(id);
@@ -109,10 +131,10 @@ const getJSON = async path => {
   return r.json();
 };
 
-let base = null;     // league info, teams, playoff field, week numbers
+let base = null;     // teams, playoff field, toilet field, week numbers
 let state = null;    // NFL state
 let weekPts = {};    // week -> { teamKey: points }
-let selected = null; // tab index the user picked
+const selected = { po: null, tb: null };
 let busy = false;
 
 function teamPF(roster) {
@@ -122,7 +144,8 @@ function teamPF(roster) {
 
 async function loadBase() {
   const teams = {};
-  const field = [];
+  const playoff = [];
+  const toilet = [];
   let startWeek = 15;
   for (const lg of LEAGUES) {
     const [info, users, rosters, bracket] = await Promise.all([
@@ -157,10 +180,11 @@ async function loadBase() {
         ((b.settings || {}).wins || 0) - ((a.settings || {}).wins || 0) || teamPF(b) - teamPF(a)
       ).slice(0, nPlayoff).map(r => r.roster_id);
     }
-    for (const id of picked) field.push(lg.id + ':' + id);
+    const inPO = new Set(picked);
+    for (const r of rosters) (inPO.has(r.roster_id) ? playoff : toilet).push(lg.id + ':' + r.roster_id);
   }
   const weeks = [startWeek, startWeek + 1, startWeek + 2];
-  return { teams, field, weeks };
+  return { teams, fields: { po: playoff, tb: toilet }, weeks };
 }
 
 async function loadWeek(week) {
@@ -191,10 +215,10 @@ function currentRoundIndex() {
   return 2;
 }
 
-// Run the elimination rounds in order
-function computeRounds() {
+// Run the elimination rounds in order for one bracket
+function computeRounds(br) {
   const out = [];
-  let field = base.field.slice();
+  let field = base.fields[br.id].slice();
   let fieldSettled = true;
   for (let i = 0; i < 3; i++) {
     const def = ROUND_DEFS[i];
@@ -202,7 +226,7 @@ function computeRounds() {
     const status = weekStatus(week);
     const pts = weekPts[week] || {};
     const rows = field.map(k => ({ ...base.teams[k], pts: pts[k] || 0 }))
-      .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+      .sort((a, b) => br.dir * (b.pts - a.pts) || a.name.localeCompare(b.name));
     const started = rows.some(r => r.pts > 0);
     const cut = rows.length > def.adv ? rows[def.adv - 1].pts : null;
     const firstOut = rows.length > def.adv ? rows[def.adv].pts : null;
@@ -211,34 +235,38 @@ function computeRounds() {
       r.rank = idx + 1;
       r.adv = idx < def.adv;
       r.tied = tie && r.pts === cut;
+      // Positive gap = on the advancing side of the line
       if (i < 2) {
-        r.gap = r.adv ? r.pts - (firstOut ?? 0) : r.pts - (cut ?? 0);
+        r.gap = br.dir * (r.adv ? r.pts - (firstOut ?? 0) : r.pts - (cut ?? 0));
       } else {
-        r.gap = idx === 0 ? (rows[1] ? r.pts - rows[1].pts : 0) : r.pts - rows[0].pts;
+        r.gap = br.dir * (idx === 0 ? (rows[1] ? r.pts - rows[1].pts : 0) : r.pts - rows[0].pts);
       }
     });
     out.push({ i, def, week, status, rows, started, tie, fieldSettled });
     // Next round's field: survivors (tied teams at the line both carry forward and get flagged)
-    const next = rows.filter(r => r.adv || r.tied).map(r => r.key);
+    field = rows.filter(r => r.adv || r.tied).map(r => r.key);
     fieldSettled = fieldSettled && status === 'final';
-    field = next;
   }
   return out;
 }
 
-function renderTabs(rounds, active) {
-  $('tabs').innerHTML = rounds.map(r =>
-    '<button class="tab" role="tab" type="button" data-i="' + r.i + '" aria-selected="' + (r.i === active) + '">' +
-    esc(r.def.name) + '<small>Week ' + r.week + '</small></button>'
-  ).join('');
+function renderTabs(br, rounds, active) {
+  $(br.id + '-tabs').innerHTML = rounds.map(r => {
+    const locked = r.status === 'upcoming';
+    return '<button class="tab" role="tab" type="button" data-i="' + r.i + '" aria-selected="' + (r.i === active) + '"' +
+      (locked ? ' disabled title="Starts Week ' + r.week + '"' : '') + '>' +
+      esc(r.def.name) + '<small>Week ' + r.week + (locked ? ' · not started' : '') + '</small></button>';
+  }).join('');
 }
 
-function renderRound(r) {
+function renderRound(br, r) {
   const label = { live: 'In progress', final: 'Final', upcoming: 'Not started' }[r.status];
   const pillCls = r.status === 'live' ? 'live' : r.status === 'final' ? 'done' : '';
-  const rule = r.i === 0 ? 'All 12 playoff teams. Top 6 by Week ' + r.week + ' points advance; bottom 6 are eliminated.'
-    : r.i === 1 ? 'The 6 Round 1 survivors. Top 3 by Week ' + r.week + ' points advance; bottom 3 are eliminated.'
-    : 'The last 3 teams. Most Week ' + r.week + ' points is champion, then 2nd and 3rd.';
+  const verb = br.dir > 0 ? 'advance' : 'go down the bowl';
+  const rule = r.i === 0 ? 'All 12 teams. The ' + br.word + ' 6 by Week ' + r.week + ' points ' + verb + '; the other 6 are out.'
+    : r.i === 1 ? 'The 6 Round 1 survivors. The ' + br.word + ' 3 by Week ' + r.week + ' points ' + verb + '; the other 3 are out.'
+    : br.dir > 0 ? 'The last 3 teams. Most Week ' + r.week + ' points is champion, then 2nd and 3rd.'
+    : 'The last 3 teams. Fewest Week ' + r.week + ' points takes the Toilet Bowl.';
   let notes = '';
   if (!r.fieldSettled) {
     notes += '<p class="note">These teams are a projection based on the round before, which is still being played. They’ll lock in when it finishes.</p>';
@@ -252,10 +280,10 @@ function renderRound(r) {
   if (!r.started && r.status !== 'final') {
     notes += '<p class="note">No points scored yet this week. The order fills in once games kick off.</p>';
   }
-  const gapHead = r.i < 2 ? 'Vs. cut line' : 'Vs. leader';
+  const gapHead = r.i < 2 ? 'Vs. cut line' : (br.dir > 0 ? 'Vs. leader' : 'Vs. lowest');
   const body = r.rows.map((t, idx) => {
     let tag = '';
-    if (r.i === 2) tag = idx === 0 ? '<span class="tag y">' + (r.status === 'final' ? 'Champion' : 'Leading') + '</span>' : '';
+    if (r.i === 2) tag = idx === 0 ? '<span class="tag y">' + (r.status === 'final' ? br.winTag : br.leadTag) + '</span>' : '';
     else if (t.tied) tag = '<span class="tag y">Tied at line</span>';
     else if (r.status === 'final') tag = t.adv ? '<span class="tag c">Advanced</span>' : '';
     const gapCls = t.gap > 0 ? 'up' : t.gap < 0 ? 'down' : '';
@@ -266,22 +294,26 @@ function renderRound(r) {
       '<td class="num pts">' + fmt(t.pts) + '</td>' +
       '<td class="num gap ' + gapCls + '">' + gapTxt + '</td></tr>';
     if (r.i < 2 && idx === r.def.adv - 1 && r.rows.length > r.def.adv) {
-      row += '<tr class="cut"><td colspan="4">Cut line: top ' + r.def.adv + ' advance, everyone below is out</td></tr>';
+      row += '<tr class="cut"><td colspan="4">Cut line: ' + br.word + ' ' + r.def.adv + ' ' + verb + ', everyone below is out</td></tr>';
     }
     return row;
   }).join('');
-  $('main').innerHTML =
-    '<div class="head"><h2>' + esc(r.def.name) + ' · Week ' + r.week + '</h2><span class="pill ' + pillCls + '">' + label + '</span>' +
+  $(br.id + '-body').innerHTML =
+    '<div class="head"><h3>' + esc(r.def.name) + ' · Week ' + r.week + '</h3><span class="pill ' + pillCls + '">' + label + '</span>' +
     '<span class="rule">' + rule + '</span></div>' + notes +
     '<table><thead><tr><th>#</th><th>Team</th><th class="num">Points</th><th class="num">' + gapHead + '</th></tr></thead><tbody>' +
     body + '</tbody></table>';
 }
 
 function render() {
-  const rounds = computeRounds();
-  const active = selected ?? currentRoundIndex();
-  renderTabs(rounds, active);
-  renderRound(rounds[active]);
+  for (const br of BRACKETS) {
+    const rounds = computeRounds(br);
+    let active = selected[br.id];
+    // Rounds that haven't started can't be opened
+    if (active == null || rounds[active].status === 'upcoming') active = currentRoundIndex();
+    renderTabs(br, rounds, active);
+    renderRound(br, rounds[active]);
+  }
 }
 
 async function refresh() {
@@ -299,8 +331,9 @@ async function refresh() {
     render();
     $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   } catch (e) {
-    $('main').innerHTML = '<p class="note err"><strong>Couldn’t reach Sleeper.</strong> ' + esc(e.message) +
-      '. Check your connection and try Refresh again. If you opened this inside an app preview that blocks outside requests, open the file in a regular browser instead.</p>';
+    const msg = '<p class="note err"><strong>Couldn’t reach Sleeper.</strong> ' + esc(e.message) +
+      '. Check your connection and try Refresh again. If you opened this inside an app preview that blocks outside requests, open it in a regular browser instead.</p>';
+    for (const br of BRACKETS) $(br.id + '-body').innerHTML = msg;
     $('stamp').textContent = 'Last refresh failed';
   } finally {
     busy = false;
@@ -310,29 +343,33 @@ async function refresh() {
 }
 
 $('refresh').addEventListener('click', refresh);
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('.tab');
-  if (!b || !base) return;
-  selected = Number(b.dataset.i);
-  try { sessionStorage.setItem('tnj-tab', String(selected)); } catch (_) {}
-  render();
-});
+for (const br of BRACKETS) {
+  $(br.id + '-tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (!b || b.disabled || !base) return;
+    selected[br.id] = Number(b.dataset.i);
+    try { sessionStorage.setItem('tnj-tab-' + br.id, String(selected[br.id])); } catch (_) {}
+    render();
+  });
+}
 $('autoref').addEventListener('change', () => {
   try { localStorage.setItem('tnj-auto', $('autoref').checked ? '1' : '0'); } catch (_) {}
 });
 try {
   if (localStorage.getItem('tnj-auto') === '0') $('autoref').checked = false;
-  const t = sessionStorage.getItem('tnj-tab');
-  if (t !== null) selected = Number(t);
+  for (const br of BRACKETS) {
+    const t = sessionStorage.getItem('tnj-tab-' + br.id);
+    if (t !== null) selected[br.id] = Number(t);
+  }
 } catch (_) {}
 
+const anyLive = () => base && base.weeks.some(w => weekStatus(w) === 'live');
 setInterval(() => {
-  if (!$('autoref').checked || document.hidden || !base) return;
   // Only auto-refresh while a playoff week is actually being played
-  if (base.weeks.some(w => weekStatus(w) === 'live')) refresh();
+  if ($('autoref').checked && !document.hidden && anyLive()) refresh();
 }, AUTO_MS);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && $('autoref').checked && base && base.weeks.some(w => weekStatus(w) === 'live')) refresh();
+  if (!document.hidden && $('autoref').checked && anyLive()) refresh();
 });
 
 refresh();
