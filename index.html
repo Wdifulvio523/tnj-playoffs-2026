@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TNJ Super League playoffs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--field:#0f4d2e;--field2:#0b3a22;--bg:light-dark(#f4f6f3,#0c1410);--card:light-dark(#ffffff,#14201a);--ink:light-dark(#111814,#e9efe9);--mute:light-dark(#5d6b62,#93a39a);--line:light-dark(#dfe5e0,#24332a);--gold:#f2b705;--up:light-dark(#11733f,#4fd08a);--down:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tab,.big{font-family:Oswald,Impact,sans-serif;letter-spacing:.01em}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,var(--field),var(--field2));color:#fff;padding:28px 0 0;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.08) 79px 81px);pointer-events:none}
+header .wrap{position:relative}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:600}
+.sub{margin:6px 0 18px;color:#cfe3d6}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.btn{background:var(--gold);color:#1a1400;border:0;border-radius:10px;padding:0 18px;min-height:44px;font-weight:600}
+.btn[disabled]{opacity:.6;cursor:wait}
+.auto{display:flex;align-items:center;gap:8px;min-height:44px;color:#e6f1ea}
+.auto input{width:20px;height:20px;accent-color:var(--gold)}
+.stamp{color:#cfe3d6;font-size:14px;margin-left:auto}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{background:transparent;border:0;color:#cfe3d6;padding:12px 18px 14px;font-size:20px;border-radius:10px 10px 0 0;min-height:44px;flex:none}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab small{display:block;font:500 12px Inter,sans-serif;opacity:.8}
+</style>
+<header>
+  <div class="wrap">
+    <h1>TNJ Super League playoffs</h1>
+    <p class="sub">24 teams, 2 leagues, 12 in the playoffs. Most points that week survives, no head-to-head.</p>
+    <div class="bar">
+      <button class="btn" id="refresh" type="button">Refresh scores</button>
+      <label class="auto"><input type="checkbox" id="autoref" checked> Auto-refresh every 2 min</label>
+      <span class="stamp" id="stamp">Loading…</span>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+</header>
+
+<style>
+main{padding:20px 0 48px}
+.note{border-radius:12px;padding:12px 16px;margin:0 0 16px;background:var(--card);border:1px solid var(--line)}
+.note.warn{border-color:var(--gold);background:light-dark(#fff8e1,#2a2410)}
+.note.err{border-color:var(--down)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:12px}
+h2{margin:0;font-size:30px;font-weight:600;line-height:1.1}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line)}
+.pill.live{background:#c62828;color:#fff}
+.pill.done{background:var(--field);color:#fff}
+.rule{color:var(--mute);font-size:15px;width:100%}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.rk{width:52px;font:600 20px Oswald,sans-serif;color:var(--mute)}
+.nm{font-weight:600}
+.ow{color:var(--mute);font-size:14px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pts{font:600 22px Oswald,sans-serif}
+.gap.up{color:var(--up)}.gap.down{color:var(--down)}
+tr.adv .rk{color:var(--field)}
+:root:not([data-theme=light]) tr.adv .rk{color:light-dark(var(--field),#4fd08a)}
+tr.out td{opacity:.55}
+tr.tie td{background:light-dark(#fff8e1,#2a2410)}
+tr.cut td{padding:6px 14px;background:var(--field);color:#fff;font-size:13px;font-weight:600;text-align:center;opacity:1}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.tag.y{background:var(--gold);color:#1a1400}
+.tag.c{background:var(--field);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;padding:0 0 32px}
+</style>
+<main class="wrap" id="main" aria-live="polite">
+  <div class="empty">Pulling both leagues from Sleeper…</div>
+</main>
+<footer class="wrap">Data from the public Sleeper API. Points include games in progress and update when you refresh.</footer>
+
+<script>
+{
+const API = 'https://api.sleeper.app/v1';
+const LEAGUES = [
+  { id: '1395523864775102464', label: 'League A' },
+  { id: '1397733229384957952', label: 'League B' }
+];
+const ROUND_DEFS = [
+  { name: 'Round 1', adv: 6, field: 12 },
+  { name: 'Round 2', adv: 3, field: 6 },
+  { name: 'Final', adv: 1, field: 3 }
+];
+const AUTO_MS = 120000;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => n.toFixed(2);
+const getJSON = async path => {
+  const r = await fetch(API + path, { cache: 'no-store' });
+  if (!r.ok) throw new Error('Sleeper returned ' + r.status + ' for ' + path);
+  return r.json();
+};
+
+let base = null;     // league info, teams, playoff field, week numbers
+let state = null;    // NFL state
+let weekPts = {};    // week -> { teamKey: points }
+let selected = null; // tab index the user picked
+let busy = false;
+
+function teamPF(roster) {
+  const s = roster.settings || {};
+  return (s.fpts || 0) + (s.fpts_decimal || 0) / 100;
+}
+
+async function loadBase() {
+  const teams = {};
+  const field = [];
+  let startWeek = 15;
+  for (const lg of LEAGUES) {
+    const [info, users, rosters, bracket] = await Promise.all([
+      getJSON('/league/' + lg.id),
+      getJSON('/league/' + lg.id + '/users'),
+      getJSON('/league/' + lg.id + '/rosters'),
+      getJSON('/league/' + lg.id + '/winners_bracket').catch(() => [])
+    ]);
+    startWeek = (info.settings && info.settings.playoff_week_start) || startWeek;
+    const nPlayoff = (info.settings && info.settings.playoff_teams) || 6;
+    const userById = {};
+    for (const u of users) userById[u.user_id] = u;
+    for (const r of rosters) {
+      const u = userById[r.owner_id] || {};
+      teams[lg.id + ':' + r.roster_id] = {
+        key: lg.id + ':' + r.roster_id,
+        league: lg.label,
+        name: (u.metadata && u.metadata.team_name) || u.display_name || ('Team ' + r.roster_id),
+        owner: u.display_name || 'unclaimed',
+        pf: teamPF(r)
+      };
+    }
+    // Playoff teams = every roster Sleeper placed in the first two rounds of the winners bracket (covers byes)
+    const ids = new Set();
+    for (const m of (bracket || [])) {
+      if (m.r <= 2) for (const t of [m.t1, m.t2]) if (typeof t === 'number') ids.add(t);
+    }
+    let picked = [...ids];
+    if (picked.length !== nPlayoff) {
+      // Fallback if the bracket isn't populated: top seeds by wins, then points for
+      picked = rosters.slice().sort((a, b) =>
+        ((b.settings || {}).wins || 0) - ((a.settings || {}).wins || 0) || teamPF(b) - teamPF(a)
+      ).slice(0, nPlayoff).map(r => r.roster_id);
+    }
+    for (const id of picked) field.push(lg.id + ':' + id);
+  }
+  const weeks = [startWeek, startWeek + 1, startWeek + 2];
+  return { teams, field, weeks };
+}
+
+async function loadWeek(week) {
+  const pts = {};
+  await Promise.all(LEAGUES.map(async lg => {
+    const ms = await getJSON('/league/' + lg.id + '/matchups/' + week);
+    for (const m of ms) {
+      const p = m.custom_points != null ? m.custom_points : m.points;
+      pts[lg.id + ':' + m.roster_id] = Number(p) || 0;
+    }
+  }));
+  return pts;
+}
+
+// How far along the NFL calendar is relative to a fantasy week
+function weekStatus(week) {
+  if (!state) return 'upcoming';
+  const st = state.season_type;
+  const cur = Number(state.week) || 0;
+  if (st === 'post' || st === 'off') return 'final';
+  if (week < cur) return 'final';
+  if (week === cur) return 'live';
+  return 'upcoming';
+}
+
+function currentRoundIndex() {
+  for (let i = 0; i < 3; i++) if (weekStatus(base.weeks[i]) !== 'final') return i;
+  return 2;
+}
+
+// Run the elimination rounds in order
+function computeRounds() {
+  const out = [];
+  let field = base.field.slice();
+  let fieldSettled = true;
+  for (let i = 0; i < 3; i++) {
+    const def = ROUND_DEFS[i];
+    const week = base.weeks[i];
+    const status = weekStatus(week);
+    const pts = weekPts[week] || {};
+    const rows = field.map(k => ({ ...base.teams[k], pts: pts[k] || 0 }))
+      .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+    const started = rows.some(r => r.pts > 0);
+    const cut = rows.length > def.adv ? rows[def.adv - 1].pts : null;
+    const firstOut = rows.length > def.adv ? rows[def.adv].pts : null;
+    const tie = cut != null && started && cut === firstOut;
+    rows.forEach((r, idx) => {
+      r.rank = idx + 1;
+      r.adv = idx < def.adv;
+      r.tied = tie && r.pts === cut;
+      if (i < 2) {
+        r.gap = r.adv ? r.pts - (firstOut ?? 0) : r.pts - (cut ?? 0);
+      } else {
+        r.gap = idx === 0 ? (rows[1] ? r.pts - rows[1].pts : 0) : r.pts - rows[0].pts;
+      }
+    });
+    out.push({ i, def, week, status, rows, started, tie, fieldSettled });
+    // Next round's field: survivors (tied teams at the line both carry forward and get flagged)
+    const next = rows.filter(r => r.adv || r.tied).map(r => r.key);
+    fieldSettled = fieldSettled && status === 'final';
+    field = next;
+  }
+  return out;
+}
+
+function renderTabs(rounds, active) {
+  $('tabs').innerHTML = rounds.map(r =>
+    '<button class="tab" role="tab" type="button" data-i="' + r.i + '" aria-selected="' + (r.i === active) + '">' +
+    esc(r.def.name) + '<small>Week ' + r.week + '</small></button>'
+  ).join('');
+}
+
+function renderRound(r) {
+  const label = { live: 'In progress', final: 'Final', upcoming: 'Not started' }[r.status];
+  const pillCls = r.status === 'live' ? 'live' : r.status === 'final' ? 'done' : '';
+  const rule = r.i === 0 ? 'All 12 playoff teams. Top 6 by Week ' + r.week + ' points advance; bottom 6 are eliminated.'
+    : r.i === 1 ? 'The 6 Round 1 survivors. Top 3 by Week ' + r.week + ' points advance; bottom 3 are eliminated.'
+    : 'The last 3 teams. Most Week ' + r.week + ' points is champion, then 2nd and 3rd.';
+  let notes = '';
+  if (!r.fieldSettled) {
+    notes += '<p class="note">These teams are a projection based on the round before, which is still being played. They’ll lock in when it finishes.</p>';
+  }
+  if (r.tie) {
+    notes += '<p class="note warn"><strong>Tie at the cut line.</strong> The highlighted teams have the same score right at the line, so this one is the commissioner’s call. Both are carried into the next round for now.</p>';
+  }
+  if (r.rows.length !== r.def.field && r.i > 0 && !r.tie) {
+    notes += '<p class="note warn">Expected ' + r.def.field + ' teams here but found ' + r.rows.length + ' because of a tie in the previous round. Check that round’s highlighted teams.</p>';
+  }
+  if (!r.started && r.status !== 'final') {
+    notes += '<p class="note">No points scored yet this week. The order fills in once games kick off.</p>';
+  }
+  const gapHead = r.i < 2 ? 'Vs. cut line' : 'Vs. leader';
+  const body = r.rows.map((t, idx) => {
+    let tag = '';
+    if (r.i === 2) tag = idx === 0 ? '<span class="tag y">' + (r.status === 'final' ? 'Champion' : 'Leading') + '</span>' : '';
+    else if (t.tied) tag = '<span class="tag y">Tied at line</span>';
+    else if (r.status === 'final') tag = t.adv ? '<span class="tag c">Advanced</span>' : '';
+    const gapCls = t.gap > 0 ? 'up' : t.gap < 0 ? 'down' : '';
+    const gapTxt = (r.started || r.status === 'final') ? ((t.gap > 0 ? '+' : '') + fmt(t.gap)) : '–';
+    const cls = [r.i < 2 ? (t.adv ? 'adv' : 'out') : '', t.tied ? 'tie' : ''].join(' ');
+    let row = '<tr class="' + cls + '"><td class="rk">' + t.rank + '</td>' +
+      '<td><div class="nm">' + esc(t.name) + tag + '</div><div class="ow">@' + esc(t.owner) + '</div></td>' +
+      '<td class="num pts">' + fmt(t.pts) + '</td>' +
+      '<td class="num gap ' + gapCls + '">' + gapTxt + '</td></tr>';
+    if (r.i < 2 && idx === r.def.adv - 1 && r.rows.length > r.def.adv) {
+      row += '<tr class="cut"><td colspan="4">Cut line: top ' + r.def.adv + ' advance, everyone below is out</td></tr>';
+    }
+    return row;
+  }).join('');
+  $('main').innerHTML =
+    '<div class="head"><h2>' + esc(r.def.name) + ' · Week ' + r.week + '</h2><span class="pill ' + pillCls + '">' + label + '</span>' +
+    '<span class="rule">' + rule + '</span></div>' + notes +
+    '<table><thead><tr><th>#</th><th>Team</th><th class="num">Points</th><th class="num">' + gapHead + '</th></tr></thead><tbody>' +
+    body + '</tbody></table>';
+}
+
+function render() {
+  const rounds = computeRounds();
+  const active = selected ?? currentRoundIndex();
+  renderTabs(rounds, active);
+  renderRound(rounds[active]);
+}
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  $('refresh').disabled = true;
+  $('refresh').textContent = 'Refreshing…';
+  try {
+    state = await getJSON('/state/nfl');
+    if (!base) base = await loadBase();
+    // Fetch each playoff week that has started (or the first one, so Round 1 always shows)
+    const need = base.weeks.filter((w, i) => i === 0 || weekStatus(w) !== 'upcoming');
+    const results = await Promise.all(need.map(loadWeek));
+    need.forEach((w, i) => { weekPts[w] = results[i]; });
+    render();
+    $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  } catch (e) {
+    $('main').innerHTML = '<p class="note err"><strong>Couldn’t reach Sleeper.</strong> ' + esc(e.message) +
+      '. Check your connection and try Refresh again. If you opened this inside an app preview that blocks outside requests, open the file in a regular browser instead.</p>';
+    $('stamp').textContent = 'Last refresh failed';
+  } finally {
+    busy = false;
+    $('refresh').disabled = false;
+    $('refresh').textContent = 'Refresh scores';
+  }
+}
+
+$('refresh').addEventListener('click', refresh);
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab');
+  if (!b || !base) return;
+  selected = Number(b.dataset.i);
+  try { sessionStorage.setItem('tnj-tab', String(selected)); } catch (_) {}
+  render();
+});
+$('autoref').addEventListener('change', () => {
+  try { localStorage.setItem('tnj-auto', $('autoref').checked ? '1' : '0'); } catch (_) {}
+});
+try {
+  if (localStorage.getItem('tnj-auto') === '0') $('autoref').checked = false;
+  const t = sessionStorage.getItem('tnj-tab');
+  if (t !== null) selected = Number(t);
+} catch (_) {}
+
+setInterval(() => {
+  if (!$('autoref').checked || document.hidden || !base) return;
+  // Only auto-refresh while a playoff week is actually being played
+  if (base.weeks.some(w => weekStatus(w) === 'live')) refresh();
+}, AUTO_MS);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && $('autoref').checked && base && base.weeks.some(w => weekStatus(w) === 'live')) refresh();
+});
+
+refresh();
+}
+</script>
+</body>
+</html>
